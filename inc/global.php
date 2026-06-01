@@ -1,12 +1,18 @@
 <?php
 
-function add_graphql_support_to_posts($args, $post_type)
+function headless_add_graphql_support($args, $post_type)
 {
-    if ('post' === $post_type) {
-        $args['show_in_graphql'] = true;
-        $args['graphql_single_name'] = 'post';
-        $args['graphql_plural_name'] = 'posts';
+    $map = [
+        'post'  => ['post', 'posts'],
+        'page'  => ['page', 'pages'],
+    ];
+
+    if (isset($map[$post_type])) {
+        $args['show_in_graphql']     = true;
+        $args['graphql_single_name'] = $map[$post_type][0];
+        $args['graphql_plural_name'] = $map[$post_type][1];
     }
+
     return $args;
 }
 
@@ -21,18 +27,15 @@ function headless_allowed_block_types($allowed_blocks, $editor_context)
 
     // List of allowed custom blocks
     $custom_blocks = array(
-        'carbon-fields/alumni-hero',
-        'carbon-fields/trusted-logos',
-        'carbon-fields/problem-cards',
-        'carbon-fields/split-highlight',
-        'carbon-fields/feature-tabs',
-        'carbon-fields/three-steps',
-        'carbon-fields/why-choose-grid',
-        'carbon-fields/pricing',
-        'carbon-fields/testimonials',
-        'carbon-fields/faq',
-        'carbon-fields/final-call-to-action',       
-      
+        'carbon-fields/riseo-hero',
+        'carbon-fields/deploybuddy-hero',
+        'carbon-fields/deploybuddy-trusted-logos',
+        'carbon-fields/deploybuddy-how-it-works',
+        'carbon-fields/deploybuddy-features-slider',
+        'carbon-fields/deploybuddy-safety-carousel',
+        'carbon-fields/deploybuddy-deep-control',
+        'carbon-fields/deploybuddy-teams-pin',
+        'carbon-fields/deploybuddy-team-carousel',
     );
 
     // If you want to allow some core blocks (e.g., for simple text or media), 
@@ -47,7 +50,7 @@ function headless_allowed_block_types($allowed_blocks, $editor_context)
 
 add_filter('allowed_block_types_all', 'headless_allowed_block_types', 10, 2);
 
-add_filter('register_post_type_args', 'add_graphql_support_to_posts', 10, 2);
+add_filter('register_post_type_args', 'headless_add_graphql_support', 10, 2);
 
 // Hide menus based on view mode
 function headless_restrict_admin_menu()

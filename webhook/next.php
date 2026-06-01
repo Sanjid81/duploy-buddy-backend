@@ -15,8 +15,12 @@ function trigger_next_revalidation($id = null, $type = 'general') {
     // Normalize URL (remove trailing slash if exists)
     $frontend_url = rtrim($frontend_url, '/');
 
-    // Construct the webhook URL
-    $webhook_url = $frontend_url . "/api/revalidate?secret=12345678";
+    $secret = carbon_get_theme_option('revalidate_secret');
+    if (empty($secret)) {
+        $secret = '12345678';
+    }
+
+    $webhook_url = $frontend_url . '/api/revalidate?secret=' . rawurlencode($secret);
 
     // Send POST request to Next.js API
     // We use non-blocking request to avoid slowing down the WordPress admin

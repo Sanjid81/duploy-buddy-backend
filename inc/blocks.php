@@ -1,246 +1,492 @@
 <?php
 
-use Carbon_Fields\Container;
 use Carbon_Fields\Field;
 use Carbon_Fields\Block;
-use WpGraphQLCrb\Container as WpGraphQLCrbContainer;
 
-add_action('carbon_fields_register_fields', 'headless_register_components');
+defined( 'ABSPATH' ) || exit;
 
-function headless_register_components()
-{
-    WpGraphQLCrbContainer::register(
-      
-        /////////////////////////////////////////////
-        //Home page blocks
-        /////////////////////////////////////////////
-      
-        // Hero
-        Block::make( __( 'Alumni Hero', 'alumni' ) )
-        ->set_category( 'alumni', __( 'Alumni', 'alumni' ), 'cover-image' )
-        ->add_fields( [
-            Field::make( 'text', 'badge', __( 'Badge', 'alumni' ) ),
-            Field::make( 'text', 'headline', __( 'Headline', 'alumni' ) ),
-            Field::make( 'textarea', 'subheadline', __( 'Subheadline', 'alumni' ) ),
-            Field::make( 'text', 'email_placeholder', __( 'Email placeholder', 'alumni' ) ),
-            Field::make( 'text', 'primary_cta_label', __( 'Primary CTA label', 'alumni' ) ),
-            Field::make( 'text', 'primary_cta_url', __( 'Primary CTA URL', 'alumni' ) ),
-            Field::make( 'image', 'hero_image', __( 'Hero image', 'alumni' ) )->set_value_type( 'url' ),
-        ] )
-        ->set_icon('star-filled')
-        ->set_keywords([__('Alumni Hero Custom Block', 'alumni')])
-        ->set_description(__('Custom Block for Alumni Hero section', 'alumni'))
-        ->set_render_callback(function ($fields, $attributes, $inner_blocks) {}),
-             
-    // Trusted Logos
-        Block::make( __( 'Trusted Logos', 'alumni' ) )
-        ->set_category( 'alumni', __( 'Alumni', 'alumni' ), 'cover-image' )
-        ->add_fields( [
-            Field::make( 'text', 'label', __( 'Label', 'alumni' ) ),
-            Field::make( 'complex', 'logos', __( 'Logos', 'alumni' ) )
-                ->set_layout( 'tabbed-horizontal' )
-                ->add_fields( [
-                    Field::make( 'text', 'name', __( 'Name', 'alumni' ) ),
-                    Field::make( 'image', 'logo', __( 'Logo', 'alumni' ) )->set_value_type( 'url' ),
-                ] ),
-        ] )
-        ->set_icon('star-filled')
-        ->set_keywords([__('Trusted Logos Custom Block', 'alumni')])
-        ->set_description(__('Custom Block for Trusted Logos section', 'alumni'))
-        ->set_render_callback(function ($fields, $attributes, $inner_blocks) {}),
+add_action( 'carbon_fields_register_fields', 'headless_register_components' );
 
-// Problem Cards
-        Block::make( __( 'Problem Cards', 'alumni' ) )
-        ->set_category( 'alumni', __( 'Alumni', 'alumni' ), 'cover-image' )
-        ->add_fields( [
-            Field::make( 'text', 'title', __( 'Section title', 'alumni' ) ),
-            Field::make( 'textarea', 'description', __( 'Section description', 'alumni' ) ),
-            Field::make( 'complex', 'cards', __( 'Cards', 'alumni' ) )
-                ->set_layout( 'tabbed-horizontal' )
-                ->add_fields( [
-                    Field::make( 'text', 'title', __( 'Card title', 'alumni' ) ),
-                    Field::make( 'textarea', 'text', __( 'Card text', 'alumni' ) ),
-                    Field::make( 'image', 'icon', __( 'Icon', 'alumni' ) )->set_value_type( 'url' ),
-                ] ),
-        ] )
-        ->set_icon('star-filled')
-        ->set_keywords([__('Problem Cards Custom Block', 'alumni')])
-        ->set_description(__('Custom Block for Problem Cards section', 'alumni'))
-        ->set_render_callback(function ($fields, $attributes, $inner_blocks) {}),
+/**
+ * Custom inserter category so DeployBuddy blocks appear under "Browse all".
+ */
+add_filter(
+	'block_categories_all',
+	static function ( $categories ) {
+		$exists = array_filter(
+			$categories,
+			static fn( $cat ) => isset( $cat['slug'] ) && $cat['slug'] === 'deploybuddy'
+		);
 
+		if ( $exists ) {
+			return $categories;
+		}
 
-// Split Highlight
-        Block::make( __( 'Split Highlight', 'alumni' ) )
-        ->set_category( 'alumni', __( 'Alumni', 'alumni' ), 'cover-image' )
-        ->add_fields( [
-            Field::make( 'text', 'badge', __( 'Badge', 'alumni' ) ),
-            Field::make( 'text', 'title', __( 'Title', 'alumni' ) ),
-            Field::make( 'textarea', 'text', __( 'Text', 'alumni' ) ),
-            Field::make( 'image', 'image', __( 'Image', 'alumni' ) )->set_value_type( 'url' ),
-            Field::make( 'text', 'cta_label', __( 'CTA label', 'alumni' ) ),
-            Field::make( 'text', 'cta_url', __( 'CTA URL', 'alumni' ) ),
-            Field::make( 'checkbox', 'reverse', __( 'Reverse layout', 'alumni' ) )->set_option_value( 'yes' ),
-        ] )
-        ->set_icon('star-filled')
-        ->set_keywords([__('Split Highlight Custom Block', 'alumni')])
-        ->set_description(__('Custom Block for Split Highlight section', 'alumni'))
-        ->set_render_callback(function ($fields, $attributes, $inner_blocks) {}),
+		return array_merge(
+			[
+				[
+					'slug'  => 'deploybuddy',
+					'title' => __( 'DeployBuddy', 'headless' ),
+					'icon'  => null,
+				],
+			],
+			$categories
+		);
+	},
+	10,
+	1
+);
+
+/**
+ * Carbon blocks for the headless Next.js landing page.
+ * GraphQL: wp-graphql-gutenberg exposes `blocks { name attributesJSON }`.
+ */
+function headless_register_components() {
+	// DeployBuddy Hero
+	Block::make( 'deploybuddy-hero', __( 'DeployBuddy Hero', 'headless' ) )
+		->set_category( 'deploybuddy', __( 'DeployBuddy', 'headless' ), 'cover-image' )
+		->add_fields(
+			[
+				Field::make( 'text', 'headline_line_1', __( 'Headline line 1', 'headless' ) )
+					->set_default_value( 'Manage WordPress' )
+					->set_help_text( __( 'First line of the hero title.', 'headless' ) ),
+				Field::make( 'text', 'headline_line_2_prefix', __( 'Headline line 2 (before accent)', 'headless' ) )
+					->set_default_value( 'servers' ),
+				Field::make( 'text', 'headline_line_2_accent', __( 'Headline line 2 (accent, blue)', 'headless' ) )
+					->set_default_value( 'without SSH.' ),
+				Field::make( 'textarea', 'description', __( 'Description', 'headless' ) )
+					->set_default_value( 'Connect DigitalOcean, set up a server, deploy WordPress, manage files, run backups, optimize speed, and monitor uptime—all from one dashboard.' ),
+				Field::make( 'text', 'primary_cta_label', __( 'Primary CTA label', 'headless' ) )
+					->set_default_value( 'Deploy Now' ),
+				Field::make( 'text', 'primary_cta_url', __( 'Primary CTA URL', 'headless' ) )
+					->set_default_value( '#get-started' ),
+				Field::make( 'text', 'secondary_cta_label', __( 'Secondary CTA label', 'headless' ) )
+					->set_default_value( 'View Demo' ),
+				Field::make( 'text', 'secondary_cta_url', __( 'Secondary CTA URL', 'headless' ) )
+					->set_default_value( '#get-started' ),
+				Field::make( 'image', 'hero_image', __( 'Hero image (optional)', 'headless' ) )
+					->set_value_type( 'url' ),
+			]
+		)
+		->set_icon( 'welcome-view-site' )
+		->set_keywords(
+			[
+				__( 'DeployBuddy', 'headless' ),
+				__( 'Hero', 'headless' ),
+				__( 'Homepage', 'headless' ),
+			]
+		)
+		->set_description( __( 'Hero section for the DeployBuddy landing page (headless frontend).', 'headless' ) )
+		->set_render_callback( static function () {} );
 
 
 
-// Feature Tabs
-        Block::make( __( 'Feature Tabs', 'alumni' ) )
-        ->set_category( 'alumni', __( 'Alumni', 'alumni' ), 'cover-image' )
-        ->add_fields( [
-            Field::make( 'text', 'badge', __( 'Badge', 'alumni' ) ),
-            Field::make( 'text', 'title', __( 'Title', 'alumni' ) ),
-            Field::make( 'textarea', 'subtitle', __( 'Subtitle', 'alumni' ) ),
-            Field::make( 'complex', 'tabs', __( 'Tabs', 'alumni' ) )
-                ->set_layout( 'tabbed-horizontal' )
-                ->add_fields( [
-                    Field::make( 'text', 'label', __( 'Tab label', 'alumni' ) ),
-                    Field::make( 'text', 'title', __( 'Tab title', 'alumni' ) ),
-                    Field::make( 'textarea', 'text', __( 'Tab text', 'alumni' ) ),
-                    Field::make( 'image', 'side_image', __( 'Side image', 'alumni' ) )->set_value_type( 'url' ),
-
-                ] ),
-        ] )
-        ->set_icon('star-filled')
-        ->set_keywords([__('Feature Tabs Custom Block', 'alumni')])
-        ->set_description(__('Custom Block for Feature Tabs section', 'alumni'))
-        ->set_render_callback(function ($fields, $attributes, $inner_blocks) {}),
-
-// Three Steps
-        Block::make( __( 'Three Steps', 'alumni' ) )
-        ->set_category( 'alumni', __( 'Alumni', 'alumni' ), 'cover-image' )
-        ->add_fields( [
-            Field::make( 'text', 'badge', __( 'Badge', 'alumni' ) ),
-            Field::make( 'text', 'title', __( 'Title', 'alumni' ) ),
-            Field::make( 'complex', 'steps', __( 'Steps', 'alumni' ) )
-                ->set_layout( 'tabbed-horizontal' )
-                ->add_fields( [
-                    Field::make( 'text', 'step_label', __( 'Step label', 'alumni' ) ),
-                    Field::make( 'text', 'title', __( 'Step title', 'alumni' ) ),
-                    Field::make( 'textarea', 'text', __( 'Step text', 'alumni' ) ),
-                    Field::make( 'image', 'icon', __( 'Icon', 'alumni' ) )->set_value_type( 'url' ),
-
-                ] ),
-        ] )
-        ->set_icon('star-filled')
-        ->set_keywords([__('Three Steps Custom Block', 'alumni')])
-        ->set_description(__('Custom Block for Three Steps section', 'alumni'))
-        ->set_render_callback(function ($fields, $attributes, $inner_blocks) {}),
+	// DeployBuddy Trusted Logos
+	Block::make( 'deploybuddy-trusted-logos', __( 'DeployBuddy Trusted Logos', 'headless' ) )
+		->set_category( 'deploybuddy', __( 'DeployBuddy', 'headless' ), 'images-alt2' )
+		->add_fields(
+			[
+				Field::make( 'text', 'section_label', __( 'Section label', 'headless' ) )
+					->set_default_value( 'Trusted by 1000+ Companies of all Sizes' ),
+				Field::make( 'complex', 'logos', __( 'Logos', 'headless' ) )
+					->set_layout( 'tabbed-horizontal' )
+					->add_fields(
+						[
+							Field::make( 'text', 'name', __( 'Company name (alt text)', 'headless' ) )
+								->set_default_value( 'Company' ),
+							Field::make( 'image', 'logo', __( 'Logo image', 'headless' ) )
+								->set_value_type( 'url' ),
+							Field::make( 'text', 'link', __( 'Link URL (optional)', 'headless' ) ),
+						]
+					)
+					->set_default_value( deploybuddy_default_trusted_logos() )
+					->set_help_text(
+						__( 'Upload a logo image for each row. Until images are set, the frontend shows the built-in SVG marquee.', 'headless' )
+					),
+			]
+		)
+		->set_icon( 'images-alt2' )
+		->set_keywords(
+			[
+				__( 'DeployBuddy', 'headless' ),
+				__( 'Logos', 'headless' ),
+				__( 'Trusted', 'headless' ),
+				__( 'Marquee', 'headless' ),
+			]
+		)
+		->set_description( __( 'Trusted-by logo marquee for the DeployBuddy landing page.', 'headless' ) )
+		->set_render_callback( static function () {} );
 
 
-// Why Choose Grid
-        Block::make( __( 'Why Choose Grid', 'alumni' ) )
-        ->set_category( 'alumni', __( 'Alumni', 'alumni' ), 'cover-image' )
-        ->add_fields( [
-            Field::make( 'text', 'badge', __( 'Badge', 'alumni' ) ),
-            Field::make( 'text', 'title', __( 'Title', 'alumni' ) ),
-            Field::make( 'textarea', 'text', __( 'Intro text', 'alumni' ) ),
-            Field::make( 'complex', 'reasons', __( 'Reasons', 'alumni' ) )
-                ->set_layout( 'tabbed-horizontal' )
-                ->add_fields( [
-                    Field::make( 'text', 'title', __( 'Reason title', 'alumni' ) ),
-                    Field::make( 'textarea', 'text', __( 'Reason text', 'alumni' ) ),
-                    Field::make( 'image', 'icon', __( 'Icon', 'alumni' ) )->set_value_type( 'url' ),
-                ] ),
-        ] )
-        ->set_icon('star-filled')
-        ->set_keywords([__('Why Choose Grid Custom Block', 'alumni')])
-        ->set_description(__('Custom Block for Why Choose Grid section', 'alumni'))
-        ->set_render_callback(function ($fields, $attributes, $inner_blocks) {}),
 
 
-// Pricing
-        Block::make( __( 'Pricing', 'alumni' ) )
-        ->set_category( 'alumni', __( 'Alumni', 'alumni' ), 'cover-image' )
-        ->add_fields( [
-            Field::make( 'text', 'title', __( 'Title', 'alumni' ) ),
-            Field::make( 'textarea', 'subtitle', __( 'Subtitle', 'alumni' ) ),
-            Field::make( 'text', 'toggle_monthly_label', __( 'Monthly label', 'alumni' ) ),
-            Field::make( 'text', 'toggle_yearly_label', __( 'Yearly label', 'alumni' ) ),
-            Field::make( 'complex', 'plans', __( 'Plans', 'alumni' ) )
-                ->set_layout( 'tabbed-horizontal' )
-                ->add_fields( [
-                    Field::make( 'text', 'name', __( 'Plan name', 'alumni' ) ),
-                    Field::make( 'text', 'price', __( 'Price', 'alumni' ) ),
-                    Field::make( 'text', 'period', __( 'Period', 'alumni' ) ),
-                    Field::make( 'text', 'badge', __( 'Badge', 'alumni' ) ),
-                    Field::make( 'checkbox', 'featured', __( 'Featured', 'alumni' ) )->set_option_value( 'yes' ),
-                    Field::make( 'complex', 'features', __( 'Features', 'alumni' ) )
-                        ->set_layout( 'tabbed-horizontal' )
-                        ->add_fields( [
-                            Field::make( 'text', 'text', __( 'Feature text', 'alumni' ) ),
-                        ] ),
-                    Field::make( 'text', 'cta_label', __( 'CTA label', 'alumni' ) ),
-                    Field::make( 'text', 'cta_url', __( 'CTA URL', 'alumni' ) ),
-                ] ),
-        ] )
-        ->set_icon('star-filled')
-        ->set_keywords([__('Pricing Custom Block', 'alumni')])
-        ->set_description(__('Custom Block for Pricing section', 'alumni'))
-        ->set_render_callback(function ($fields, $attributes, $inner_blocks) {}),
+	// DeployBuddy How It Works
+	Block::make( 'deploybuddy-how-it-works', __( 'DeployBuddy How It Works', 'headless' ) )
+		->set_category( 'deploybuddy', __( 'DeployBuddy', 'headless' ), 'list-view' )
+		->add_fields(
+			[
+				Field::make( 'text', 'headline_line_1', __( 'Headline line 1', 'headless' ) )
+					->set_default_value( 'Do token to live WordPress in' ),
+				Field::make( 'text', 'headline_line_2', __( 'Headline line 2', 'headless' ) )
+					->set_default_value( 'under five minutes.' ),
+				Field::make( 'select', 'accent_line_index', __( 'Accent line (blue)', 'headless' ) )
+					->add_options(
+						[
+							'1' => __( 'Line 1', 'headless' ),
+							'2' => __( 'Line 2', 'headless' ),
+						]
+					)
+					->set_default_value( '2' ),
+				Field::make( 'textarea', 'scroll_hint', __( 'Desktop scroll hint', 'headless' ) )
+					->set_default_value(
+						"Scroll to explore each step. Pause anytime—we'll continue automatically if you stop."
+					),
+				Field::make( 'complex', 'steps', __( 'Steps', 'headless' ) )
+					->set_layout( 'tabbed-horizontal' )
+					->add_fields(
+						[
+							Field::make( 'text', 'title', __( 'Step title', 'headless' ) )
+								->set_default_value( 'Step title' ),
+							Field::make( 'textarea', 'description', __( 'Step description', 'headless' ) )
+								->set_default_value( 'Describe this step for visitors.' ),
+							Field::make( 'image', 'image', __( 'Step image', 'headless' ) )
+								->set_value_type( 'url' ),
+							Field::make( 'text', 'image_alt', __( 'Image alt text', 'headless' ) )
+								->set_default_value( 'Step illustration' ),
+							Field::make( 'text', 'title_gap', __( 'Title gap (px, optional)', 'headless' ) )
+								->set_help_text(
+									__( 'Advanced: left padding tweak for long titles (e.g. 18).', 'headless' )
+								),
+						]
+					)
+					->set_default_value( deploybuddy_default_how_it_works_steps() ),
+			]
+		)
+		->set_icon( 'list-view' )
+		->set_keywords(
+			[
+				__( 'DeployBuddy', 'headless' ),
+				__( 'How It Works', 'headless' ),
+				__( 'How it works', 'headless' ),
+				__( 'Steps', 'headless' ),
+				__( 'Timeline', 'headless' ),
+			]
+		)
+		->set_description(
+			__( 'Timeline / how-it-works section for the DeployBuddy landing page.', 'headless' )
+		)
+		->set_render_callback( static function () {} );
 
 
-// Testimonials
-        Block::make( __( 'Testimonials', 'alumni' ) )
-        ->set_category( 'alumni', __( 'Alumni', 'alumni' ), 'cover-image' )
-        ->add_fields( [
-            Field::make( 'text', 'title', __( 'Title', 'alumni' ) ),
-            Field::make( 'complex', 'items', __( 'Testimonials', 'alumni' ) )
-                ->set_layout( 'tabbed-horizontal' )
-                ->add_fields( [
-                    Field::make( 'image', 'photo', __( 'Photo', 'alumni' ) )->set_value_type( 'url' ),
-                    Field::make( 'textarea', 'quote', __( 'Quote', 'alumni' ) ),
-                    Field::make( 'text', 'name', __( 'Name', 'alumni' ) ),
-                    Field::make( 'text', 'role', __( 'Role', 'alumni' ) ),
-                ] ),
-        ] )
-        ->set_icon('star-filled')
-        ->set_keywords([__('Testimonials Custom Block', 'alumni')])
-        ->set_description(__('Custom Block for Testimonials section', 'alumni'))
-        ->set_render_callback(function ($fields, $attributes, $inner_blocks) {}),
-
-// FAQ
-        Block::make( __( 'FAQ', 'alumni' ) )
-        ->set_category( 'alumni', __( 'Alumni', 'alumni' ), 'cover-image' )
-        ->add_fields( [
-            Field::make( 'text', 'title', __( 'Title', 'alumni' ) ),
-            Field::make( 'complex', 'items', __( 'FAQ items', 'alumni' ) )
-                ->set_layout( 'tabbed-horizontal' )
-                ->add_fields( [
-                    Field::make( 'text', 'question', __( 'Question', 'alumni' ) ),
-                    Field::make( 'textarea', 'answer', __( 'Answer', 'alumni' ) ),
-                ] ),
-        ] )
-        ->set_icon('star-filled')
-        ->set_keywords([__('FAQ Custom Block', 'alumni')])
-        ->set_description(__('Custom Block for FAQ section', 'alumni'))
-        ->set_render_callback(function ($fields, $attributes, $inner_blocks) {}),
 
 
-// Final Call To Action
-        Block::make( __( 'Final Call To Action', 'alumni' ) )
-        ->set_category( 'alumni', __( 'Alumni', 'alumni' ), 'cover-image' )
-        ->add_fields( [
-            Field::make( 'text', 'title', __( 'Title', 'alumni' ) ),
-            Field::make( 'textarea', 'text', __( 'Text', 'alumni' ) ),
-            Field::make( 'text', 'cta_label', __( 'CTA label', 'alumni' ) ),
-            Field::make( 'text', 'cta_url', __( 'CTA URL', 'alumni' ) ),
-            Field::make( 'image', 'background', __( 'Background image', 'alumni' ) )->set_value_type( 'url' ),
-        ] )
-        ->set_icon('star-filled')
-        ->set_keywords([__('Final Call To Action Custom Block', 'alumni')])
-        ->set_description(__('Custom Block for Final Call To Action section', 'alumni'))
-        ->set_render_callback(function ($fields, $attributes, $inner_blocks) {}),
+
+	// DeployBuddy Features Slider (dual marquee)
+	$features_card_fields = [
+		Field::make( 'select', 'card_type', __( 'Card type', 'headless' ) )
+			->add_options(
+				[
+					'feature'     => __( 'Feature', 'headless' ),
+					'testimonial' => __( 'Testimonial', 'headless' ),
+				]
+			)
+			->set_default_value( 'feature' ),
+		Field::make( 'image', 'image', __( 'Image', 'headless' ) )
+			->set_value_type( 'url' ),
+		Field::make( 'text', 'title', __( 'Title (feature)', 'headless' ) )
+			->set_default_value( 'Feature title' ),
+		Field::make( 'textarea', 'description', __( 'Description (feature)', 'headless' ) )
+			->set_default_value( 'Short feature description for the marquee card.' ),
+		Field::make( 'textarea', 'quote', __( 'Quote (testimonial)', 'headless' ) )
+			->set_default_value( 'Customer quote about DeployBuddy.' ),
+		Field::make( 'text', 'author', __( 'Author (testimonial)', 'headless' ) )
+			->set_default_value( 'Customer name' ),
+		Field::make( 'text', 'role', __( 'Role (testimonial)', 'headless' ) )
+			->set_default_value( 'Job title, Company' ),
+	];
 
 
-    );
 
 
-    // Theme Options
+	Block::make( 'deploybuddy-features-slider', __( 'DeployBuddy Features Slider', 'headless' ) )
+		->set_category( 'deploybuddy', __( 'DeployBuddy', 'headless' ), 'slides' )
+		->add_fields(
+			[
+				Field::make( 'text', 'headline_line_1', __( 'Headline line 1', 'headless' ) )
+					->set_default_value( 'Everything you need to run' ),
+				Field::make( 'text', 'headline_line_2', __( 'Headline line 2', 'headless' ) )
+					->set_default_value( 'WordPress on your own cloud.' ),
+				Field::make( 'textarea', 'subheadline', __( 'Subheadline', 'headless' ) )
+					->set_default_value(
+						'Replace the SSH + FTP + cPanel + spreadsheet stack with one focused control panel.'
+					),
+				Field::make( 'complex', 'top_cards', __( 'Top marquee cards', 'headless' ) )
+					->set_layout( 'tabbed-horizontal' )
+					->add_fields( $features_card_fields )
+					->set_default_value( deploybuddy_default_features_top_cards() ),
+				Field::make( 'complex', 'bottom_cards', __( 'Bottom marquee cards', 'headless' ) )
+					->set_layout( 'tabbed-horizontal' )
+					->add_fields( $features_card_fields )
+					->set_default_value( deploybuddy_default_features_bottom_cards() ),
+			]
+		)
+		->set_icon( 'slides' )
+		->set_keywords(
+			[
+				__( 'DeployBuddy', 'headless' ),
+				__( 'Features', 'headless' ),
+				__( 'Slider', 'headless' ),
+				__( 'Marquee', 'headless' ),
+			]
+		)
+		->set_description(
+			__( 'Features + testimonials dual marquee section for the DeployBuddy landing page.', 'headless' )
+		)
+		->set_render_callback( static function () {} );
+
+
+
+
+
+	// DeployBuddy Safety Carousel
+	Block::make( 'deploybuddy-safety-carousel', __( 'DeployBuddy Safety Carousel', 'headless' ) )
+		->set_category( 'deploybuddy', __( 'DeployBuddy', 'headless' ), 'lock' )
+		->add_fields(
+			[
+				Field::make( 'text', 'headline', __( 'Headline', 'headless' ) )
+					->set_default_value( 'Built with control and safety in mind.' ),
+				Field::make( 'textarea', 'intro_text', __( 'Intro text (beside headline)', 'headless' ) )
+					->set_default_value(
+						'You stay in control of your servers. DeployBuddy helps you manage them safely.'
+					),
+				Field::make( 'text', 'slide_hint', __( 'Slide progress hint', 'headless' ) )
+					->set_default_value( 'Swipe or scroll to explore' ),
+				Field::make( 'complex', 'slides', __( 'Safety slides', 'headless' ) )
+					->set_classes( 'deploybuddy-cf-complex-editable' )
+					->add_fields(
+						[
+							Field::make( 'text', 'slide_title', __( 'Title', 'headless' ) ),
+							Field::make( 'textarea', 'slide_description', __( 'Description', 'headless' ) ),
+							Field::make( 'image', 'slide_image', __( 'Image', 'headless' ) )
+								->set_value_type( 'url' )
+								->set_help_text( __( 'Mockup or photo for this slide.', 'headless' ) ),
+						]
+					)
+					->set_layout( 'grid' )
+					->set_header_template( '<%- slide_title || "New slide" %>' )
+					->set_min( 0 )
+					->set_help_text(
+						__( 'Use + to add a slide, trash icon to remove. Click a row to expand and edit.', 'headless' )
+					)
+					->set_default_value( deploybuddy_default_safety_cards() ),
+			]
+		)
+		->set_icon( 'lock' )
+		->set_keywords(
+			[
+				'DeployBuddy',
+				'DeployBuddy Safety Carousel',
+				'Safety Carousel',
+				'Safety',
+				'Security',
+				'Carousel',
+				'deploybuddy-safety-carousel',
+			]
+		)
+		->set_description(
+			__( 'Horizontal safety / security carousel for the DeployBuddy landing page.', 'headless' )
+		)
+		->set_render_callback( static function () {} );
+
+	$comparison_cell_options = [
+		'average' => __( 'Average', 'headless' ),
+		'high'    => __( 'High', 'headless' ),
+	];
+
+	// DeployBuddy Deep Control (hosting comparison table)
+	Block::make( 'deploybuddy-deep-control', __( 'DeployBuddy Deep Control', 'headless' ) )
+		->set_category( 'deploybuddy', __( 'DeployBuddy', 'headless' ), 'editor-table' )
+		->add_fields(
+			[
+				Field::make( 'text', 'headline_line_1', __( 'Headline line 1', 'headless' ) )
+					->set_default_value( 'Managed hosting simplicity' ),
+				Field::make( 'text', 'headline_line_2', __( 'Headline line 2', 'headless' ) )
+					->set_default_value( 'VPS-level control' ),
+				Field::make( 'select', 'accent_line_index', __( 'Accent line (blue)', 'headless' ) )
+					->add_options(
+						[
+							'1' => __( 'Line 1', 'headless' ),
+							'2' => __( 'Line 2', 'headless' ),
+						]
+					)
+					->set_default_value( '2' ),
+				Field::make( 'textarea', 'intro_text', __( 'Intro text', 'headless' ) )
+					->set_default_value(
+						'You stay in control of your servers. DeployBuddy helps you manage them safely.'
+					),
+				Field::make( 'separator', 'table_headers_sep', __( 'Table column headers', 'headless' ) ),
+				Field::make( 'text', 'col_capability', __( 'Capability column', 'headless' ) )
+					->set_default_value( 'Capability' ),
+				Field::make( 'text', 'col_vps', __( 'VPS column', 'headless' ) )
+					->set_default_value( 'Traditional VPS' ),
+				Field::make( 'text', 'col_wp_hosting', __( 'Managed WP column', 'headless' ) )
+					->set_default_value( 'Managed WP Hosting' ),
+				Field::make( 'text', 'col_deploybuddy', __( 'DeployBuddy column', 'headless' ) )
+					->set_default_value( 'DeployBuddy' ),
+				Field::make( 'complex', 'rows', __( 'Comparison rows', 'headless' ) )
+					->set_classes( 'deploybuddy-cf-complex-editable' )
+					->add_fields(
+						[
+							Field::make( 'text', 'capability', __( 'Capability', 'headless' ) ),
+							Field::make( 'select', 'vps', __( 'Traditional VPS', 'headless' ) )
+								->add_options( $comparison_cell_options )
+								->set_default_value( 'average' ),
+							Field::make( 'select', 'wp_hosting', __( 'Managed WP Hosting', 'headless' ) )
+								->add_options( $comparison_cell_options )
+								->set_default_value( 'average' ),
+							Field::make( 'select', 'deploy_buddy', __( 'DeployBuddy', 'headless' ) )
+								->add_options( $comparison_cell_options )
+								->set_default_value( 'high' ),
+						]
+					)
+					->set_layout( 'grid' )
+					->set_header_template( '<%- capability || "Row" %>' )
+					->set_min( 0 )
+					->set_help_text(
+						__( 'Use + to add rows, trash to remove. Expand a row to edit.', 'headless' )
+					)
+					->set_default_value( deploybuddy_default_deep_control_rows() ),
+			]
+		)
+		->set_icon( 'editor-table' )
+		->set_keywords(
+			[
+				'DeployBuddy',
+				'Deep Control',
+				'Comparison',
+				'Hosting',
+				'Table',
+				'deploybuddy-deep-control',
+			]
+		)
+		->set_description(
+			__( 'Hosting capability comparison table (VPS vs managed WP vs DeployBuddy).', 'headless' )
+		)
+		->set_render_callback( static function () {} );
+
+	// DeployBuddy Teams Pin
+
+	Block::make( 'deploybuddy-teams-pin', __( 'DeployBuddy Teams Pin', 'headless' ) )
+		->set_category( 'deploybuddy', __( 'DeployBuddy', 'headless' ), 'groups' )
+		->add_fields(
+			[
+				Field::make( 'text', 'header_line_1', __( 'Header line 1', 'headless' ) )
+					->set_default_value( 'Designed for teams thattttttt' ),
+				Field::make( 'text', 'header_line_2', __( 'Header line 2', 'headless' ) )
+					->set_default_value( 'deliver WordPress projects.' ),
+				Field::make( 'textarea', 'header_intro', __( 'Header intro (right column)', 'headless' ) )
+					->set_default_value(
+						'Optimize site speed, manage files in the browser, and restore backups—everything your team needs to ship WordPress projects from one dashboard.'
+					),
+				Field::make( 'separator', 'card1_sep', __( 'Card 1 — Performance', 'headless' ) ),
+				Field::make( 'text', 'card1_title', __( 'Card 1 title', 'headless' ) )
+					->set_default_value( 'Fix common speed issues with one click.' ),
+				Field::make( 'textarea', 'card1_description', __( 'Card 1 description', 'headless' ) )
+					->set_default_value(
+						'Run a performance analysis, review recommendations, take a backup, apply the safe optimizations, then compare the before/after PageSpeed score side-by-side.'
+					),
+				Field::make( 'image', 'card1_image', __( 'Card 1 visual image', 'headless' ) )
+					->set_value_type( 'url' )
+					->set_help_text( __( 'Full mockup/screenshot for the performance card.', 'headless' ) ),
+				Field::make( 'separator', 'card2_left_sep', __( 'Card 2 — Left panel', 'headless' ) ),
+				Field::make( 'text', 'card2_left_title', __( 'Left panel title', 'headless' ) )
+					->set_default_value( 'Stop switching between FTP, SSH, and hosting panels.' ),
+				Field::make( 'textarea', 'card2_left_description', __( 'Left panel description', 'headless' ) )
+					->set_default_value(
+						"Edit files, upload assets, view logs, and run WP-CLI from each site's dashboard. Access server-level and per-site container shells, all session-logged."
+					),
+				Field::make( 'image', 'card2_left_image', __( 'Left panel visual image', 'headless' ) )
+					->set_value_type( 'url' )
+					->set_help_text( __( 'Full mockup/screenshot for the file manager card.', 'headless' ) ),
+				Field::make( 'separator', 'card2_right_sep', __( 'Card 2 — Right panel', 'headless' ) ),
+				Field::make( 'text', 'card2_right_title', __( 'Right panel title', 'headless' ) )
+					->set_default_value( 'Backups that are easy to trust.' ),
+				Field::make( 'textarea', 'card2_right_description', __( 'Right panel description', 'headless' ) )
+					->set_default_value(
+						'Create local or remote backups, schedule recurring runs, restore in one click, and keep an honest backup history for every project.'
+					),
+				Field::make( 'image', 'card2_right_image', __( 'Right panel visual image', 'headless' ) )
+					->set_value_type( 'url' )
+					->set_help_text( __( 'Full mockup/screenshot for the backups card.', 'headless' ) ),
+			]
+		)
+		->set_icon( 'groups' )
+		->set_keywords(
+			[
+				__( 'DeployBuddy', 'headless' ),
+				__( 'Teams', 'headless' ),
+				__( 'Pin', 'headless' ),
+				__( 'Performance', 'headless' ),
+			]
+		)
+		->set_description(
+			__( 'Pinned scroll section (performance, file manager, backups) for the DeployBuddy landing page.', 'headless' )
+		)
+		->set_render_callback( 'deploybuddy_teams_pin_block_preview' );
+
+	// DeployBuddy Team Carousel
+	Block::make( 'deploybuddy-team-carousel', __( 'DeployBuddy Team Carousel', 'headless' ) )
+		->set_category( 'deploybuddy', __( 'DeployBuddy', 'headless' ), 'images-alt' )
+		->add_fields(
+			[
+				Field::make( 'image', 'background_image', __( 'Section background', 'headless' ) )
+					->set_value_type( 'url' )
+					->set_help_text( __( 'Full-bleed textured background (950px stage).', 'headless' ) ),
+				Field::make( 'complex', 'slides', __( 'Carousel slides', 'headless' ) )
+					->set_classes( 'deploybuddy-cf-complex-editable' )
+					->add_fields(
+						[
+							Field::make( 'text', 'heading', __( 'Heading', 'headless' ) ),
+							Field::make( 'textarea', 'description', __( 'Description', 'headless' ) ),
+							Field::make( 'image', 'panel_image', __( 'Panel image (right)', 'headless' ) )
+								->set_value_type( 'url' )
+								->set_help_text( __( 'Dashboard mockup shown on the right.', 'headless' ) ),
+							Field::make( 'text', 'panel_alt', __( 'Panel image alt text', 'headless' ) )
+								->set_default_value( 'DeployBuddy dashboard preview' ),
+						]
+					)
+					->set_layout( 'grid' )
+					->set_header_template( '<%- heading || "Slide" %>' )
+					->set_min( 1 )
+					->set_help_text(
+						__( 'Use + to add slides, trash to remove. Segmented bar below matches slide count.', 'headless' )
+					)
+					->set_default_value( deploybuddy_default_team_carousel_slides() ),
+			]
+		)
+		->set_icon( 'images-alt' )
+		->set_keywords(
+			[
+				'DeployBuddy',
+				'DeployBuddy Team Carousel',
+				'Team Carousel',
+				'TeamCarouselSection',
+				'Team Carousel Section',
+				'Teams',
+				'Carousel',
+				'Build for Different Type of Team',
+				'deploybuddy-team-carousel',
+				'carbon-fields/deploybuddy-team-carousel',
+			]
+		)
+		->set_description(
+			__( 'Dark team carousel with right panel image and segmented progress (no scrollbar).', 'headless' )
+		)
+		->set_render_callback( static function () {} );
+
+
+
+
 
 
 }

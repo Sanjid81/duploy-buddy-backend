@@ -1,10 +1,6 @@
 <?php
 /**
- * Custom Post Types
- *
- * Registers post types used by Carbon Fields association fields.
- * Without these, get_post_type_object() returns null and causes
- * "Attempt to read property 'labels' on null" in Association_Field.
+ * Custom Post Types — exposed to WPGraphQL for the Next.js frontend.
  */
 
 defined('ABSPATH') || exit;
@@ -27,10 +23,13 @@ function headless_register_custom_post_types()
             'not_found'          => __('No projects found', 'headless'),
             'not_found_in_trash' => __('No projects found in Trash', 'headless'),
         ],
-        'public'       => true,
-        'has_archive'  => true,
-        'show_in_rest' => true,
-        'supports'     => ['title', 'editor', 'thumbnail'],
+        'public'              => true,
+        'has_archive'           => true,
+        'show_in_rest'          => true,
+        'show_in_graphql'       => true,
+        'graphql_single_name'   => 'project',
+        'graphql_plural_name'   => 'projects',
+        'supports'              => ['title', 'editor', 'thumbnail', 'excerpt'],
     ]);
 
     register_post_type('insights', [
@@ -47,9 +46,12 @@ function headless_register_custom_post_types()
             'not_found'          => __('No insights found', 'headless'),
             'not_found_in_trash' => __('No insights found in Trash', 'headless'),
         ],
-        'public'       => true,
-        'has_archive'  => true,
-        'show_in_rest' => true,
-        'supports'     => ['title', 'editor', 'thumbnail'],
+        'public'              => true,
+        'has_archive'           => true,
+        'show_in_rest'          => true,
+        'show_in_graphql'       => true,
+        'graphql_single_name'   => 'insight',
+        'graphql_plural_name'   => 'insights',
+        'supports'              => ['title', 'editor', 'thumbnail', 'excerpt'],
     ]);
 }
