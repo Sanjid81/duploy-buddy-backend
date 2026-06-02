@@ -15,6 +15,29 @@ if ( !defined( '_S_VERSION' ) ) {
 
 // Exit if accessed directly.
 defined( 'ABSPATH' ) || exit;
+
+/**
+ * Compatibility fallback for WordPress versions prior to 6.7.0.
+ */
+if ( ! function_exists( 'wp_get_wp_version' ) ) {
+	function wp_get_wp_version() {
+		static $wp_version;
+
+		if ( ! isset( $wp_version ) ) {
+			global $wp_version;
+			if ( ! isset( $wp_version ) ) {
+				$base_path = defined( 'ABSPATH' ) ? ABSPATH : __DIR__ . '/';
+				$version_file = $base_path . 'wp-includes/version.php';
+				if ( file_exists( $version_file ) ) {
+					require $version_file;
+				}
+			}
+		}
+
+		return $wp_version ?? '0.0.0';
+	}
+}
+
 define( 'THEMEROOT', get_stylesheet_directory_uri() );
 define( 'IMG', THEMEROOT . '/dist/img' );
 
@@ -35,8 +58,9 @@ add_theme_support( 'post-thumbnails' );
 // create register primary menu
 function register_primary_menu() {
     register_nav_menu( 'primary', __( 'Primary Menu', 'headless' ) );
-    register_nav_menu( 'footer', __( 'Footer Menu', 'headless' ) );
-    register_nav_menu( 'footer_1', __( 'Footer Menu 1', 'headless' ) );
+    register_nav_menu( 'footer', __( 'Footer — Products', 'headless' ) );
+    register_nav_menu( 'footer_1', __( 'Footer — Quick Links', 'headless' ) );
+    register_nav_menu( 'footer_2', __( 'Footer — License', 'headless' ) );
 }
 
 add_action( 'after_setup_theme', 'register_primary_menu' );
@@ -99,6 +123,11 @@ require get_template_directory() . '/inc/post-meta.php';
  */
 require get_template_directory() . '/webhook/next.php';
 require get_template_directory() . '/inc/rest-api/contact_endpoint.php';
+
+/**
+ * GraphQL — footer theme options
+ */
+require get_template_directory() . '/inc/graphql/footer-settings.php';
 
 
 

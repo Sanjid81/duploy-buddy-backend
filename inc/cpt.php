@@ -9,28 +9,6 @@ add_action('init', 'headless_register_custom_post_types', 0);
 
 function headless_register_custom_post_types()
 {
-    register_post_type('projects', [
-        'labels' => [
-            'name'               => __('Projects', 'headless'),
-            'singular_name'      => __('Project', 'headless'),
-            'menu_name'          => __('Projects', 'headless'),
-            'add_new'            => __('Add New', 'headless'),
-            'add_new_item'       => __('Add New Project', 'headless'),
-            'edit_item'          => __('Edit Project', 'headless'),
-            'new_item'           => __('New Project', 'headless'),
-            'view_item'          => __('View Project', 'headless'),
-            'search_items'       => __('Search Projects', 'headless'),
-            'not_found'          => __('No projects found', 'headless'),
-            'not_found_in_trash' => __('No projects found in Trash', 'headless'),
-        ],
-        'public'              => true,
-        'has_archive'           => true,
-        'show_in_rest'          => true,
-        'show_in_graphql'       => true,
-        'graphql_single_name'   => 'project',
-        'graphql_plural_name'   => 'projects',
-        'supports'              => ['title', 'editor', 'thumbnail', 'excerpt'],
-    ]);
 
     register_post_type('insights', [
         'labels' => [

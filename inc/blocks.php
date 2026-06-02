@@ -487,6 +487,43 @@ function headless_register_components() {
 
 
 
-
-
+	// DeployBuddy Get Started (CTA footer section)
+	Block::make( 'deploybuddy-get-started', __( 'DeployBuddy Get Started', 'headless' ) )
+		->set_category( 'deploybuddy', __( 'DeployBuddy', 'headless' ), 'megaphone' )
+		->add_fields(
+			[
+				Field::make( 'text', 'headline_line_1', __( 'Headline line 1', 'headless' ) )
+					->set_default_value( 'Ready to manage' ),
+				Field::make( 'text', 'headline_line_2', __( 'Headline line 2', 'headless' ) )
+					->set_default_value( 'WordPress servers?' ),
+				Field::make( 'textarea', 'description', __( 'Description', 'headless' ) )
+					->set_default_value(
+						'Connect DigitalOcean, launch your first server, and run every WordPress site on it from one dashboard.'
+					),
+				Field::make( 'image', 'background_image', __( 'Background image', 'headless' ) )
+					->set_value_type( 'url' )
+					->set_help_text( __( 'Full-bleed background behind the CTA section.', 'headless' ) ),
+				Field::make( 'text', 'primary_cta_label', __( 'Primary CTA label', 'headless' ) )
+					->set_default_value( 'Deploy Now' ),
+				Field::make( 'text', 'primary_cta_url', __( 'Primary CTA URL', 'headless' ) )
+					->set_default_value( '#get-started' ),
+				Field::make( 'text', 'secondary_cta_label', __( 'Secondary CTA label', 'headless' ) )
+					->set_default_value( 'View Demo' ),
+				Field::make( 'text', 'secondary_cta_url', __( 'Secondary CTA URL', 'headless' ) )
+					->set_default_value( '#get-started' ),
+			]
+		)
+		->set_icon( 'megaphone' )
+		->set_keywords(
+			[
+				__( 'DeployBuddy', 'headless' ),
+				__( 'Get Started', 'headless' ),
+				__( 'CTA', 'headless' ),
+				__( 'Newsletter', 'headless' ),
+			]
+		)
+		->set_description(
+			__( 'Bottom CTA section with headline, description, and action buttons.', 'headless' )
+		)
+		->set_render_callback( static function () {} );
 }

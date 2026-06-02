@@ -280,6 +280,47 @@ function deploybuddy_default_team_carousel_slides() {
 	];
 }
 
+function deploybuddy_default_footer_link_columns() {
+	return [
+		[
+			'column_title' => 'Products',
+			'links'        => [
+				[ 'label' => 'Updates', 'href' => '#features', 'badge' => 'New' ],
+				[ 'label' => 'Performance', 'href' => '#features' ],
+				[ 'label' => 'Hosting', 'href' => '#hosting' ],
+				[ 'label' => 'CMS', 'href' => '#features' ],
+				[ 'label' => 'Converts', 'href' => '#use-cases' ],
+			],
+		],
+		[
+			'column_title' => 'Quick Links',
+			'links'        => [
+				[ 'label' => 'Pricing', 'href' => '#get-started' ],
+				[ 'label' => 'Switch', 'href' => '#how-it-works' ],
+				[ 'label' => 'Startups', 'href' => '#use-cases' ],
+				[ 'label' => 'Agencies', 'href' => '#use-cases' ],
+				[ 'label' => 'Enterprise', 'href' => '#teams' ],
+			],
+		],
+		[
+			'column_title' => 'License',
+			'links'        => [
+				[ 'label' => 'Privacy', 'href' => '/privacy' ],
+				[ 'label' => 'Terms', 'href' => '/terms' ],
+				[ 'label' => 'Legal', 'href' => '/legal' ],
+				[ 'label' => 'Security', 'href' => '#security' ],
+			],
+		],
+	];
+}
+
+function deploybuddy_default_footer_support_links() {
+	return [
+		[ 'label' => 'Riseo', 'href' => 'https://riseo.com' ],
+		[ 'label' => 'Notionhive', 'href' => 'https://notionhive.com' ],
+	];
+}
+
 function deploybuddy_default_safety_cards() {
 	return [
 		[

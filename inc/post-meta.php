@@ -7,6 +7,10 @@ use WpGraphQLCrb\Container as WpGraphQLCrbContainer;
 
 function Postmeta()
 {
+    if ( ! class_exists( 'WpGraphQLCrb\Container' ) ) {
+        return;
+    }
+
     // Team Member Meta
     WpGraphQLCrbContainer::register(
     Container::make('post_meta', 'Team Member Details')
@@ -14,14 +18,6 @@ function Postmeta()
     ->add_fields(array(
         Field::make('text', 'designation', __('Designation', 'nh')),
         Field::make('textarea', 'what_he_do', __('What he do', 'nh')),
-    )));
-    
-    // Insight Meta
-    WpGraphQLCrbContainer::register(
-    Container::make('post_meta', 'Insight Details')
-    ->where('post_type', '=', 'insights')
-    ->add_fields(array(
-        Field::make('textarea', 'insight_description', __('Description on homepage', 'nh')),
     )));
 }
 
